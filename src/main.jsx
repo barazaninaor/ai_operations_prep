@@ -39,6 +39,20 @@ function Pitch() {
       <p className="warn">{C.DEMOWARN}</p></section>
     <section><h2>שאלות שלך אליהם</h2><p>לבחור שתיים או שלוש.</p><ul>{C.ASK.map((q) => <li key={q}>{q}</li>)}</ul></section></>;
 }
+function Salary() {
+  const S = C.SALARY, [v, set] = useSaved("salary", { base: "", fund: "", food: "", bonus: "", min: "" }), [open, setOpen] = useState({});
+  const n = (k) => E.num(v[k]) || 0, base = n("base"), total = base * (1 + n("fund") / 100) + n("food") + n("bonus") / 12, gap = total - S.ask;
+  const F = (k, label, hint) => <Input label={label} hint={hint} inputMode="decimal" dir="ltr" value={v[k]} onChange={(x) => set({ ...v, [k]: x })} />;
+  return <><h1>דיון שכר</h1><p className="lead">{S.lead}</p>
+    <section><h2>התשובה המומלצת</h2><p className="speech pre">{S.speech}</p><Copy text={S.speech} /><p className="warn">{S.after}</p></section>
+    <section><h2>מה שיניתי בתשובה שלך, ולמה</h2><div className="fit">{S.edits.map(([q, h, d]) => <article key={q}><h3>{q}</h3><p><b>מה שומעים:</b> {h}</p><p><b>מה עושים:</b> {d}</p></article>)}</div></section>
+    <section><h2>כשמנסים להוריד</h2><p>לענות בקול לפני שפותחים.</p>{S.replies.map(([q, a, why]) => <article className="qa" key={q}><h3><button className="q" aria-expanded={!!open[q]} onClick={() => setOpen({ ...open, [q]: !open[q] })}>{q}</button></h3>{open[q] && <><p>{a}</p><p className="note">{why}</p></>}</article>)}</section>
+    <section><h2>איך להתנהל</h2><div className="cols2">{S.steps.map(([t, x]) => <div key={t}><h3>{t}</h3><p>{x}</p></div>)}</div></section>
+    <section><h2>כמה ההצעה שווה באמת</h2><p>שתי הצעות עם אותו שכר יכולות להיות שונות מאוד. הנתונים נשמרים רק בדפדפן הזה.</p>
+      <div className="grid">{F("base", "שכר ברוטו לחודש, ש״ח")}{F("fund", "קרן השתלמות, הפרשת מעסיק, %", "אם אין, להשאיר ריק")}{F("food", "ארוחות ונסיעות לחודש, ש״ח", "רק מה שמעבר לחובה בחוק")}{F("bonus", "בונוס שנתי, ש״ח", "רק אם הוא כתוב בחוזה")}{F("min", "המינימום שלי, ש״ח", "שכר ברוטו. לא לומר לאף אחד")}</div>
+      <div aria-live="polite">{base > 0 && <p><b>שווי חודשי: {E.fmt(total, 0)} ש״ח.</b> {gap === 0 ? "בדיוק מה שביקשת." : `${E.fmt(Math.abs(gap), 0)} ש״ח ${gap > 0 ? "יותר" : "פחות"} מ-${E.fmt(S.ask, 0)} שביקשת.`}{n("min") > 0 && (base >= n("min") ? " השכר עומד במינימום שקבעת." : " השכר נמוך מהמינימום שקבעת.")}</p>}</div>
+      <p className="note">חישוב לפני מס. קרן השתלמות והטבות לא ממוסות כמו שכר, ולכן זו השוואה גסה.</p></section></>;
+}
 function Questions() {
   const groups = ["הכול", ...new Set(C.QA.map((q) => q[3]))], [g, set] = useState("הכול"), [open, setOpen] = useState({}), [ok, setOk] = useSaved("qa", {});
   const list = C.QA.filter((q) => g === "הכול" || q[3] === g);
@@ -75,7 +89,7 @@ function Cards() {
     {mode === "terms" && <button className="ghost" onClick={() => setKnown({})}>איפוס המונחים הידועים</button>}</>;
 }
 
-const NAV = [["plan", "התוכנית", Plan], ["company", "המשרד", Company], ["fit", "התאמה לתפקיד", Fit], ["pitch", "הצגה עצמית", Pitch], ["questions", "שאלות ותשובות", Questions], ["study", "חומר הלימוד", Study], ["exams", "מבדקים", Exams], ["drills", "תרגילים", Drills], ["cards", "כרטיסים", Cards]];
+const NAV = [["plan", "התוכנית", Plan], ["company", "המשרד", Company], ["fit", "התאמה לתפקיד", Fit], ["pitch", "הצגה עצמית", Pitch], ["questions", "שאלות ותשובות", Questions], ["salary", "דיון שכר", Salary], ["study", "חומר הלימוד", Study], ["exams", "מבדקים", Exams], ["drills", "תרגילים", Drills], ["cards", "כרטיסים", Cards]];
 const at = () => NAV.find(([k]) => k === location.hash.slice(1)) || NAV[0];
 function App() {
   const [p, set] = useState(at), Page = p[2];

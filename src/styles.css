@@ -2,7 +2,7 @@
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 Rubik, "Segoe UI", Arial, sans-serif; }
 nav { background: var(--brick); display: flex; overflow-x: auto; position: sticky; top: 0; z-index: 5; padding-inline: max(8px, calc((100vw - 1160px) / 2)); }
-nav a { color: #fff; text-decoration: none; padding: 14px; white-space: nowrap; font-weight: 500; }
+nav a { flex: none; color: #fff; text-decoration: none; padding: 14px 10px; white-space: nowrap; font-weight: 500; }
 nav a:hover { text-decoration: underline; }
 nav a[aria-current] { background: var(--bg); color: var(--ink); }
 nav .ext { margin-inline-start: auto; text-decoration: underline; }
