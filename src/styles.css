@@ -160,3 +160,9 @@ legend::before { content: counter(q) ". "; }
 .two { columns: 2; column-gap: 40px; }
 .two li { break-inside: avoid; }
 @media (max-width: 700px) { .two { columns: 1; } }
+.term { display: flex; flex-direction: column; align-items: flex-start; }
+.fit .term h3 { font-size: 21px; margin: 0 0 6px; }
+.term p { margin-bottom: 8px; }
+.term blockquote { width: 100%; padding: 10px 14px; margin-bottom: 8px; }
+.links { display: flex; gap: 18px; }
+button.link { background: none; border: 0; color: inherit; padding: 0; min-height: 0; font-weight: 400; text-decoration: underline; }

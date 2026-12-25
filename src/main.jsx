@@ -7,6 +7,7 @@ import * as E from "./engine.js";
 import { C, open } from "./content.js";
 import { Gate } from "./gate.jsx";
 import { Study } from "./articles.jsx";
+import { Glossary } from "./glossary.jsx";
 import { Exams } from "./exam.jsx";
 import { Copy, Input, Select, useSaved } from "./ui.jsx";
 import "./styles.css";
@@ -87,7 +88,7 @@ function Cards() {
     {mode === "terms" && <button className="ghost" onClick={() => setKnown({})}>איפוס המונחים הידועים</button>}</>;
 }
 
-const NAV = [["plan", "התוכנית", Plan], ["company", "המשרד", Company], ["fit", "התאמה לתפקיד", Fit], ["pitch", "הצגה עצמית", Pitch], ["questions", "שאלות ותשובות", Questions], ["salary", "דיון שכר", Salary], ["study", "חומר הלימוד", Study], ["exams", "מבדקים", Exams], ["drills", "תרגילים", Drills], ["cards", "כרטיסים", Cards]];
+const NAV = [["plan", "התוכנית", Plan], ["company", "המשרד", Company], ["fit", "התאמה לתפקיד", Fit], ["pitch", "הצגה עצמית", Pitch], ["questions", "שאלות ותשובות", Questions], ["salary", "דיון שכר", Salary], ["study", "חומר הלימוד", Study], ["terms", "מושגים", Glossary], ["exams", "מבדקים", Exams], ["drills", "תרגילים", Drills], ["cards", "כרטיסים", Cards]];
 const at = () => NAV.find(([k]) => k === location.hash.slice(1).split("/")[0]) || NAV[0];
 function App() {
   const [p, set] = useState(at), Page = p[2];
