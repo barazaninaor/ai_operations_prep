@@ -167,3 +167,4 @@ legend::before { content: counter(q) ". "; }
 .links { display: flex; gap: 18px; }
 button.link { background: none; border: 0; color: inherit; padding: 0; min-height: 0; font-weight: 400; text-decoration: underline; }
 .qs blockquote { font-weight: 400; }
+.formula code { font-size: 17px; overflow-wrap: anywhere; }

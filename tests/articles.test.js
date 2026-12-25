@@ -37,3 +37,22 @@ test("every term an article lists exists, and all terms of the official list are
   for (const t of used) assert.ok(known.includes(t), t);
   for (const t of ["Settlement", "Trade Date", "Value Date", "Custodian", "Corporate Action", "Stock Split", "Withholding Tax", "Accrued Interest", "Clean Price", "Dirty Price", "Par Value", "Coupon", "Maturity", "Duration", "Yield to Maturity", "NAV", "Investment Grade", "High Yield", "Money Market", "Structured Note", "Private Credit", "Direct Lending", "Limited Partnership", "Capital Call", "Distribution", "Reconciliation", "Break"]) assert.ok(used.includes(t), t);
 });
+const pv = (y, n = 3) => [...Array(n)].map((_, i) => (i === n - 1 ? 1050 : 50) / (1 + y) ** (i + 1)), total = (l) => l.reduce((a, b) => a + b, 0);
+test("the bond that runs through the bond articles", () => {
+  assert.deepEqual(pv(0.07).map((x) => x.toFixed(2)), ["46.73", "43.67", "857.11"]); assert.equal(total(pv(0.07)).toFixed(2), "947.51");
+  assert.equal(total(pv(0.03)).toFixed(2), "1056.57"); near(total(pv(0.05)), 1000, 1e-9);
+  assert.equal(((52 / 3 + 50) / 974 * 100).toFixed(1), "6.9"); assert.equal((50 / 948 * 100).toFixed(1), "5.3"); assert.equal((5 / 94.75 * 100).toFixed(2), "5.28");
+  assert.equal((1000 / 1.07).toFixed(0), "935"); assert.equal((1.07 ** 3).toFixed(4), "1.2250"); assert.equal((40 / 960 * 100).toFixed(2), "4.17");
+  const p = pv(0.05); assert.deepEqual(p.map((x, i) => (x * (i + 1)).toFixed(2)), ["47.62", "90.70", "2721.09"]);
+  const mac = total(p.map((x, i) => x * (i + 1))) / 1000; assert.equal((mac * 1000).toFixed(2), "2859.41"); assert.equal(mac.toFixed(2), "2.86"); assert.equal((mac / 1.05).toFixed(2), "2.72"); assert.equal(total(pv(0.06)).toFixed(2), "973.27");
+});
+test("the hand approximations in the yield quiz are close to the real yield", () => {
+  const ytm = (n, c, price) => { let lo = 0, hi = 1; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; let v = 1000 / (1 + m) ** n; for (let k = 1; k <= n; k++) v += c / (1 + m) ** k; v > price ? (lo = m) : (hi = m); } return lo * 100; };
+  near(ytm(5, 40, 950), 5.13, 0.06); near(ytm(4, 60, 1040), 4.9, 0.06); near(ytm(2, 40, 980), 5.05, 0.05);
+});
+test("the accrued interest walk-through matches the engine", () => {
+  const b = (basis) => E.bond({ settle: day("30/11/2026"), maturity: day("15/09/2030"), coupon: 0.06, freq: 2, basis, clean: 98.4 });
+  const x = b("30/360"); assert.equal(E.dmy(x.prev), "15/09/2026"); assert.equal(E.dmy(x.next), "15/03/2027"); assert.equal(x.passed, 75); near(x.accrued, 1.25); near(x.dirty, 99.65, 1e-6);
+  assert.equal((b("act/act").accrued * 200).toFixed(2), "251.93"); assert.equal(b("act/act").period, 181); assert.equal((b("act/365").accrued * 200).toFixed(2), "249.86");
+  near((20000 * 0.06 * 105) / 360, 350); near(20000 * 0.984, 19680, 1e-6);
+});

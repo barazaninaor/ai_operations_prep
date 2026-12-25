@@ -46,3 +46,6 @@ test("the mixed quiz has 20 different stand-alone questions", () => {
   const first = [0, 0, 0, 0]; for (let s = 0; s < 4000; s++) first[shuffle([0, 1, 2, 3], s * 7919).indexOf(0)]++;
   for (const c of first) assert.ok(c > 700, first.join());
 });
+test("day counts match the engine", () => {
+  for (const [, x] of all) if (x.days) assert.equal(E.days360(E.date(x.days[0]), E.date(x.days[1])), x.a);
+});

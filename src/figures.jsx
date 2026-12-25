@@ -49,14 +49,42 @@ export const Fx = () => <Svg h={210} label="אותם 5,000 אירו בשני ש�
   <Cell x={345} y={65} w={165} h={70} k="brick" lines={["5,000 אירו", "100 × 50"]} /><Arrow x1={340} y1={85} x2={245} y2={48} /><Arrow x1={340} y1={115} x2={245} y2={152} />
   <Cell x={10} y={14} w={230} h={68} lines={["בנק: 5,425 דולר", "שער 1.0850"]} /><Cell x={10} y={120} w={230} h={68} lines={["ספרים: 5,395 דולר", "שער 1.0790"]} /></Svg>;
 
-export const BondLife = () => <Svg h={220} label="חיי אג״ח: משלמים 10,000, מקבלים 600 בכל שנה, ובסוף 10,000" cap="אג״ח לשלוש שנים, ערך נקוב 10,000 וקופון 6%. מעל הקו נכנס כסף, ומתחתיו יוצא. גובה העמודות להמחשה בלבד.">
-  <Time y={120} /><rect x="40" y="122" width="60" height="68" fill="var(--brick)" /><T x={70} y={210} s={16} b>משלמים 10,000</T>
-  {[185, 290].map((x, i) => <g key={x}><rect x={x} y="96" width="50" height="22" fill="var(--ink)" /><T x={x + 25} y={86} s={16} b>600</T><T x={x + 25} y={144} s={15}>{`שנה ${i + 1}`}</T></g>)}
-  <rect x="395" y="34" width="50" height="84" fill="var(--ink)" /><T x={420} y={24} s={16} b>10,600</T><T x={420} y={144} s={15}>שנה 3</T></Svg>;
+export const BondLife = () => <Svg h={220} label="חיי אג״ח: משלמים 1,000, מקבלים 50 בכל שנה, ובסוף גם 1,000" cap="אג״ח לשלוש שנים, ערך נקוב 1,000 וקופון 5%. מעל הקו נכנס כסף, ומתחתיו יוצא. גובה העמודות להמחשה בלבד.">
+  <Time y={120} /><rect x="40" y="122" width="60" height="68" fill="var(--brick)" /><T x={70} y={210} s={16} b>משלמים 1,000</T>
+  {[185, 290].map((x, i) => <g key={x}><rect x={x} y="96" width="50" height="22" fill="var(--ink)" /><T x={x + 25} y={86} s={16} b>50</T><T x={x + 25} y={144} s={15}>{`שנה ${i + 1}`}</T></g>)}
+  <rect x="395" y="34" width="50" height="84" fill="var(--ink)" /><T x={420} y={24} s={16} b>1,050</T><T x={420} y={144} s={15}>שנה 3</T></Svg>;
+
+// The 3-year bond with par 1,000 and a 5% yearly coupon that runs through the bond articles
+export const price = (y, n = 3) => { let p = 1000 / (1 + y / 100) ** n; for (let i = 1; i <= n; i++) p += 50 / (1 + y / 100) ** i; return p; };
+export function MarketRate() {
+  const [y, set] = useState(7), p = price(y), k = y > 5 ? "ניכיון" : y < 5 ? "פרמיה" : "פארי", h = (p - 850) / 1.5;
+  return <div className="play"><Svg h={240} label={`ריבית בשוק ${y} אחוז, מחיר האג״ח ${fmt(p, 0)}, ${k}`} cap="הזז את הסרגל. האג״ח תמיד אותה אג״ח: ערך נקוב 1,000, קופון 5%, שלוש שנים. ההבדלים בגובה מוגדלים כדי שיהיה קל לראות.">
+    <line x1="20" y1="210" x2="500" y2="210" stroke="var(--ink)" strokeWidth="2.5" /><rect x="200" y={210 - h} width="120" height={h} fill="var(--brick)" />
+    <line x1="60" y1="110" x2="460" y2="110" stroke="var(--ink)" strokeWidth="2" strokeDasharray="7 5" /><T x={420} y={98} s={21}>פארי: 1,000</T>
+    <T x={260} y={200 - h} s={25} b>{fmt(p, 0)}</T><T x={105} y={150} s={28} b on="red">{k}</T><T x={260} y={234} s={20}>מחיר האג״ח היום</T></Svg>
+    <label className="field"><span>הריבית שאג״ח חדשה ודומה משלמת: <bdi dir="ltr">{y}%</bdi></span><input type="range" min="2" max="9" step="1" value={y} dir="ltr" onChange={(e) => set(+e.target.value)} /></label>
+    <p aria-live="polite">הקופון קבוע, 5%. {y > 5 ? "בשוק אפשר לקבל יותר, ולכן קונים את האג״ח הזאת רק בהנחה." : y < 5 ? "בשוק מקבלים פחות, ולכן מוכנים לשלם עליה יותר." : "זה בדיוק מה שמקבלים בשוק, ולכן אין הנחה ואין תוספת."}</p></div>;
+}
+export const Pull = () => { const X = (n) => 60 + (3 - n) * 130, Y = (p) => 130 - (p - 1000) * 1.4, line = (y) => [3, 2, 1, 0].map((n) => `${X(n)},${Y(price(y, n))}`).join(" ");
+  return <Svg h={270} label="בסוף כל המחירים מגיעים ל-1,000" cap="אם הריבית בשוק לא משתנה, המחיר מתקרב כל שנה לערך הנקוב. ביום הפירעון כולם מקבלים 1,000.">
+    {[3, 5, 7].map((y) => <polyline key={y} points={line(y)} fill="none" stroke={y === 5 ? "var(--ink)" : "var(--brickink)"} strokeWidth="3" strokeDasharray={y === 5 ? "7 5" : undefined} />)}
+    <T x={95} y={36} s={16} b>פרמיה: 1,057</T><T x={95} y={120} s={16} b>פארי: 1,000</T><T x={95} y={228} s={16} b>ניכיון: 948</T><T x={482} y={136} s={16} b>1,000</T>
+    {["היום", "שנה 1", "שנה 2", "פירעון"].map((t, i) => <T key={t} x={X(3 - i)} y={260} s={15}>{t}</T>)}</Svg>; };
+export const TwoGains = () => <Svg h={200} label="שני מקורות הרווח של מי שקונה בניכיון" cap="מי שקנה ב-948 מרוויח פעמיים: גם ריבית וגם את ההפרש עד 1,000. התשואה לפדיון סופרת את שניהם.">
+  <Cell x={365} y={20} w={145} h={74} lines={["קופונים", "3 פעמים 50 = 150"]} s={16} /><Cell x={188} y={20} w={145} h={74} lines={["הפרש מחיר", "כ-52 בסוף"]} s={16} /><T x={349} y={65} s={24} b>+</T>
+  <Cell x={10} y={20} w={145} h={74} k="brick" lines={["רווח כולל", "כ-202"]} s={16} /><T x={171} y={65} s={24} b>=</T><Cell x={60} y={125} w={400} h={50} lines={["קופון לבד: 5%. תשואה לפדיון: 7%"]} /></Svg>;
 
 export const Accrued = () => <Svg h={200} label="הריבית נצברת בין תשלום לתשלום" cap="הריבית נצברת כל יום. מי שמוכר באמצע מקבל מהקונה את החלק שכבר צבר.">
   <polygon points="40,150 180,103 180,150" fill="var(--brick)" /><polyline points="40,150 460,10 460,150" fill="none" stroke="var(--ink)" strokeWidth="2.5" /><line x1="180" y1="150" x2="180" y2="60" stroke="var(--ink)" strokeWidth="2" strokeDasharray="6 4" />
   <T x={180} y={48} s={16} b>היום: נצברו 100</T><T x={405} y={135} s={16}>קופון: 300</T><line x1="20" y1="150" x2="500" y2="150" stroke="var(--ink)" strokeWidth="2.5" /><T x={62} y={174} s={15}>קופון קודם</T><T x={180} y={174} s={15}>אחרי 60 יום</T><T x={440} y={174} s={15}>אחרי 180 יום</T></Svg>;
+
+export const Saw = () => <Svg h={230} label="הריבית הצבורה עולה עד יום הקופון ואז חוזרת לאפס" cap="ערך נקוב 20,000, קופון 6% פעמיים בשנה. הצבורה גדלה כל יום, וביום התשלום מתאפסת ומתחילה מחדש.">
+  <polygon points="40,180 125,133 125,180" fill="var(--brick)" /><polyline points="40,180 245,66 245,180 450,66 450,180" fill="none" stroke="var(--ink)" strokeWidth="3" /><line x1="20" y1="180" x2="500" y2="180" stroke="var(--ink)" strokeWidth="2.5" />
+  <T x={110} y={110} s={16} b>30/11: 250</T><T x={245} y={50} s={16} b>קופון 600</T><T x={450} y={50} s={16} b>קופון 600</T><T x={50} y={206} s={15}>15/09</T><T x={245} y={206} s={15}>15/03</T><T x={450} y={206} s={15}>15/09</T></Svg>;
+export const Ratings = () => <Svg h={250} label="סולם הדירוגים: BBB-‎ ומעלה הוא דירוג השקעה" cap="הקו עובר בין BBB-‎ לבין BB+‎. מעליו Investment Grade, ומתחתיו High Yield.">
+  {["AAA", "AA", "A", "BBB"].map((t, i) => <Cell key={t} x={20 + i * 122} y={14} w={114} h={50} lines={[t]} />)}<T x={260} y={92} s={16} b>Investment Grade: סיכון נמוך, ריבית נמוכה</T>
+  <line x1="20" y1="112" x2="500" y2="112" stroke="var(--ink)" strokeWidth="3" strokeDasharray="9 6" /><T x={260} y={142} s={16} b>High Yield: סיכון גבוה, ריבית גבוהה</T>
+  {["BB", "B", "CCC", "D"].map((t, i) => <Cell key={t} x={20 + i * 122} y={160} w={114} h={50} k="brick" lines={[t]} />)}<T x={444} y={236} s={15}>D: לא שילם</T></Svg>;
 
 export function Seesaw() {
   const [d, setD] = useState(1), a = d * 7, chg = -6 * d;
