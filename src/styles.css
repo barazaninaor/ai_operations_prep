@@ -139,3 +139,24 @@ details { border-top: 1px solid var(--ink); padding: 12px 0; }
 summary { cursor: pointer; font-weight: 700; }
 summary:focus-visible { outline: 3px solid light-dark(#1d4ed8, #9dbcff); }
 .next { border-top: 3px solid var(--ink); padding-top: 16px; margin-top: 24px; font-size: 20px; font-weight: 700; }
+.quiz .result { border: 0; }
+.quiz .result h2 { margin-top: 0; font-size: 40px; }
+.qs { list-style: none; padding: 0; counter-reset: q; }
+.art .qs > li { counter-increment: q; border-top: 1px solid var(--ink); padding: 20px 0 8px; max-width: none; }
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { padding: 0; font-weight: 700; margin-bottom: 8px; }
+legend::before { content: counter(q) ". "; }
+.opt { padding: 9px 12px; }
+.opt:hover { background: var(--panel); }
+.opt.right { outline: 2px solid var(--good); outline-offset: -2px; }
+.opt.bad { outline: 2px dashed var(--brickink); outline-offset: -2px; }
+.opt > span { flex: 1; overflow-wrap: anywhere; }
+.run { display: inline-block; }
+.quiz th { white-space: normal; }
+.quiz :is(th, td) { padding-inline: 9px; }
+.quiz .field { max-width: 320px; }
+.quiz .field:has(textarea) { max-width: none; }
+.quiz .key { margin-top: 12px; }
+.two { columns: 2; column-gap: 40px; }
+.two li { break-inside: avoid; }
+@media (max-width: 700px) { .two { columns: 1; } }

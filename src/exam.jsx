@@ -3,6 +3,8 @@ import * as E from "./engine.js";
 import { CLASSES } from "./data.js";
 import { EXAMS, table } from "./exams.js";
 import { C } from "./content.js";
+import { Quiz, Topics } from "./quiz.jsx";
+import { QUIZZES } from "./quizzes.js";
 import { Copy, Field, Input, KIND, Tag, useSaved } from "./ui.jsx";
 
 const f = E.fmt, TYPES = ["ok", "timing", "conv", "real"];
@@ -90,12 +92,17 @@ function Exam({ x, back }) {
   </div>;
 }
 
+const sub = () => { const t = location.hash.split("/")[1]; return t === "mix" || QUIZZES[t] ? t : null; };
 export function Exams() {
-  const [id, set] = useState(null);
-  useEffect(() => { scrollTo(0, 0); }, [id]);
+  const [id, set] = useState(null), [topic, setTopic] = useState(sub);
+  useEffect(() => { const f = () => { setTopic(sub()); set(null); }; addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
+  useEffect(() => { scrollTo(0, 0); }, [id, topic]);
+  if (topic) return <Quiz key={topic} id={topic} />;
   if (id) return <Exam x={EXAMS.find((e) => e.id === id)} back={() => set(null)} />;
-  return <><h1>מבדקי תרגול</h1><p className="lead">שלושה מבדקים מלאים במבנה של המבדק האמיתי: התאמה, תשואה וסיווג, ביקורת AI ותקשורת.</p>
+  return <><h1>מבדקי תרגול</h1><p className="lead">קודם מבדק קצר לכל נושא, ואז שלושה מבדקים מלאים במבנה של המבדק האמיתי.</p>
+    <Topics />
+    <section><h2>מבדקים מלאים</h2><p>התאמה, תשואה וסיווג, ביקורת AI ותקשורת, ב-80 דקות.</p>
     <div className="tiles">{EXAMS.map((x) => { let a = {}; try { a = JSON.parse(localStorage.getItem("prep.exam." + x.id)) || {}; } catch { /* no saved exam */ }
       return <button key={x.id} onClick={() => set(x.id)}><b>{x.title}</b><span>{x.level}</span><em>{a.stop ? `ציון ${Math.round(score(x, a).total)}` : a.start ? "באמצע" : "טרם התחלת"}</em></button>; })}</div>
-    <p className="note">כל הניירות, הלקוחות והמחירים מומצאים. חלוקת הנקודות היא הערכה שלי לפי סדר המשקל במסמך ההכנה. הניקוד המדויק יופיע בדף ההוראות של המבדק.</p></>;
+    <p className="note">כל הניירות, הלקוחות והמחירים מומצאים. חלוקת הנקודות היא הערכה שלי לפי סדר המשקל במסמך ההכנה. הניקוד המדויק יופיע בדף ההוראות של המבדק.</p></section></>;
 }

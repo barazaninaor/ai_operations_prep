@@ -222,5 +222,6 @@ export function Study() {
     {terms.length > 0 && <><h2>המילים באנגלית</h2><dl className="terms">{terms.map(([en, he, x]) => <div key={en}><dt><N>{en}</N>: {he}</dt><dd>{x}</dd></div>)}</dl></>}
     <h2>בדיקה עצמית</h2><p>לענות לבד, ורק אז לפתוח.</p>{a.quiz.map(([q, x]) => <details key={q}><summary>{q}</summary><p>{x}</p></details>)}
     <label className="chk"><input type="checkbox" checked={!!read[a.id]} onChange={(e) => setRead({ ...read, [a.id]: e.target.checked })} />קראתי והבנתי</label>
+    <p><a href={"#exams/" + a.id}><b>למבדק על הנושא הזה</b></a></p>
     <p className="next">{next ? <a href={"#study/" + next.id}>המאמר הבא: {next.title}</a> : <a href="#exams">סיימת. לעבור למבדקים</a>}</p></article>;
 }
