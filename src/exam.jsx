@@ -92,7 +92,7 @@ function Exam({ x, back }) {
   </div>;
 }
 
-const sub = () => { const t = location.hash.split("/")[1]; return t === "mix" || QUIZZES[t] ? t : null; };
+const sub = () => { const t = location.hash.split("/")[1]; return t === "mix" || t === "terms" || QUIZZES[t] ? t : null; };
 export function Exams() {
   const [id, set] = useState(null), [topic, setTopic] = useState(sub);
   useEffect(() => { const f = () => { setTopic(sub()); set(null); }; addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);

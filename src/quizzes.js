@@ -1,3 +1,5 @@
+import { TERMQ } from "./termquiz.js";
+
 // One quiz per article, same ids and order as ARTICLES. All names and numbers are invented.
 // Choice: { q, o: [correct first, ...], w }. Number or date: { q, a, tol, unit, w }. Open: { q, open, c: [points to tick] }.
 // k: 1 marks a question that needs the case above it, so the mixed quiz skips it. ltr: 1 marks an English answer.
@@ -191,7 +193,12 @@ export function shuffle(list, seed) {
   for (let i = a.length - 1; i > 0; i--) { s = (Math.imul(s ^ (s >>> 15), 2246822519) + 2654435769) >>> 0; const j = Math.floor((s / 4294967296) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-export const find = (ref) => { const [t, i] = ref.split("."); return QUIZZES[t].qs[i]; };
+export const find = (ref) => { const [t, i] = ref.split("."); return t === "terms" ? TERMQ[i] : QUIZZES[t].qs[i]; };
+// 20 terms questions, those not asked yet first. When all were asked, a new round begins.
+export function pickTerms(seen, seed) {
+  const all = shuffle(TERMQ.map((_, i) => "terms." + i), seed), fresh = all.filter((r) => !seen.includes(r)), pick = [...fresh, ...all.filter((r) => seen.includes(r))].slice(0, 20);
+  return { pick, seen: fresh.length > 20 ? [...seen, ...pick] : [] };
+}
 export const refs = (id, seed) => id === "mix"
   ? shuffle(Object.entries(QUIZZES).flatMap(([t, z]) => z.qs.map((x, i) => (x.k || x.open ? null : t + "." + i)).filter(Boolean)), seed).slice(0, 20)
   : QUIZZES[id].qs.map((_, i) => id + "." + i);

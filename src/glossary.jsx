@@ -24,7 +24,7 @@ export function Glossary() {
   const [q, set] = useState(""), [hide, setHide] = useState(false), k = hide ? "h" : "s";
   const groups = GROUPS.map(([g, l]) => [g, l.filter((r) => has([...r, TERMS.find((x) => x[0] === r[0])[1]], q))]).filter(([, l]) => l.length);
   const cols = COLUMNS.filter((r) => has(r, q)), moves = MOVES.filter((r) => has(r, q));
-  return <><h1>מושגים</h1><p className="lead">המבדק בעברית, אבל המונחים וכותרות העמודות באנגלית. לכל מונח יש הסבר פשוט, ושורה כמו שהיא נראית במסמך של בנק.</p>
+  return <><h1>מושגים</h1><p className="lead">המבדק בעברית, אבל המונחים וכותרות העמודות באנגלית. לכל מונח יש הסבר פשוט, ושורה כמו שהיא נראית במסמך של בנק. אחרי הקריאה אפשר לעבור ל<a href="#exams/terms">מבדק מושגים</a>.</p>
     <div className="grid"><Input label="חיפוש בעברית או באנגלית" type="search" value={q} onChange={set} /></div>
     <div className="seg" role="group" aria-label="תצוגה"><button aria-pressed={!hide} onClick={() => setHide(false)}>עם הסברים</button><button aria-pressed={hide} onClick={() => setHide(true)}>לתרגל: להסתיר את העברית</button></div>
     {hide && <p>קרא את האנגלית, אמור בקול מה זה אומר, ורק אז פתח.</p>}
@@ -32,5 +32,5 @@ export function Glossary() {
     {cols.length > 0 && <section><h2>כותרות עמודות בדוח הבנק</h2><Tb key={k} head={["באנגלית", "בעברית", "מה זה אומר"]} rows={cols} hide={hide} /></section>}
     {moves.length > 0 && <section><h2>תיאורי תנועות בחשבון</h2><Tb key={k} head={["באנגלית", "בעברית", "מזומן"]} rows={moves} hide={hide} /></section>}
     <div aria-live="polite">{!groups.length && !cols.length && !moves.length && <p>לא נמצא מונח כזה. אפשר לנסות מילה אחת בלבד.</p>}</div>
-    <p className="next"><a href="#cards">לתרגל את המונחים בכרטיסים</a></p></>;
+    <p className="next"><a href="#exams/terms">למבדק מושגים</a></p></>;
 }
