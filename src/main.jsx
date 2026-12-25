@@ -6,6 +6,7 @@ import { EXAMS } from "./exams.js";
 import * as E from "./engine.js";
 import { C, open } from "./content.js";
 import { Gate } from "./gate.jsx";
+import { Study } from "./articles.jsx";
 import { Exams } from "./exam.jsx";
 import { Copy, Input, Select, useSaved } from "./ui.jsx";
 import "./styles.css";
@@ -61,9 +62,6 @@ function Questions() {
     {list.map(([q, a, why]) => <article className="qa" key={q}><h2><button className="q" aria-expanded={!!open[q]} onClick={() => setOpen({ ...open, [q]: !open[q] })}>{q}</button></h2>
       {open[q] && <><p>{a}</p><p className="note">{why}</p><label className="chk"><input type="checkbox" checked={!!ok[q]} onChange={(e) => setOk({ ...ok, [q]: e.target.checked })} />אני בטוח בתשובה שלי</label></>}</article>)}</>;
 }
-const Study = () => <><h1>חומר הלימוד</h1><p className="lead">כל מה שמופיע במסמך ההכנה, מקוצר למה שצריך לזכור. לתרגול חישוב: <a href={C.CALC} target="_blank" rel="noreferrer">אתר המחשבונים</a>.</p>
-  {C.LESSONS.map(([t, x]) => <section key={t}><h2>{t}</h2><div className="cols2">{x.map(([h, p]) => <div key={h}><h3>{h}</h3><p>{p}</p></div>)}</div></section>)}</>;
-
 function Drills() {
   const [k, setK] = useState("all"), pick = (k) => { const d = k === "all" ? DRILLS[Math.floor(Math.random() * DRILLS.length)] : DRILLS.find((x) => x.name === k); return { ...d.make(), name: d.name }; };
   const [q, setQ] = useState(() => pick("all")), [v, setV] = useState(""), [res, setRes] = useState(null), [s, setS] = useSaved("drills", { ok: 0, n: 0 });
@@ -90,7 +88,7 @@ function Cards() {
 }
 
 const NAV = [["plan", "התוכנית", Plan], ["company", "המשרד", Company], ["fit", "התאמה לתפקיד", Fit], ["pitch", "הצגה עצמית", Pitch], ["questions", "שאלות ותשובות", Questions], ["salary", "דיון שכר", Salary], ["study", "חומר הלימוד", Study], ["exams", "מבדקים", Exams], ["drills", "תרגילים", Drills], ["cards", "כרטיסים", Cards]];
-const at = () => NAV.find(([k]) => k === location.hash.slice(1)) || NAV[0];
+const at = () => NAV.find(([k]) => k === location.hash.slice(1).split("/")[0]) || NAV[0];
 function App() {
   const [p, set] = useState(at), Page = p[2];
   useEffect(() => { const f = () => set(at()); addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);

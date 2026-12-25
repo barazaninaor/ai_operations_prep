@@ -107,3 +107,35 @@ blockquote { margin: 0 0 14px; background: var(--panel); padding: 16px; border: 
 .lock input { text-align: center; font-size: 24px; letter-spacing: 8px; }
 .lock p { min-height: 26px; margin: 6px 0; font-weight: 700; }
 .lock button { width: 100%; }
+.art { max-width: 760px; margin: auto; font-size: 18px; line-height: 1.75; }
+.art h1 { font-size: clamp(32px, 5vw, 46px); }
+.art h2 { margin-top: 40px; font-size: 26px; }
+.art li { margin-bottom: 8px; max-width: 72ch; }
+.art .steps li { margin-bottom: 14px; }
+.fig { margin: 22px 0 26px; }
+.fig svg { display: block; width: 100%; max-width: 620px; height: auto; margin: auto; font-family: inherit; }
+.fig figcaption { color: var(--soft); font-size: 15px; text-align: center; margin-top: 8px; line-height: 1.5; }
+.ex { background: var(--panel); padding: 18px 22px; margin: 22px 0; }
+.oops { border: 2px solid var(--brick); padding: 14px 20px; margin: 22px 0; }
+:is(.ex, .oops) h3 { margin-top: 0; }
+:is(.ex, .oops) > :last-child { margin-bottom: 0; }
+.oops h3 { color: var(--brickink); }
+.formula { font-size: 21px; font-weight: 700; text-align: center; margin: 14px auto; line-height: 1.5; }
+.art table { font-size: 16px; }
+.wrap :is(th, td) { white-space: normal; vertical-align: top; }
+.wrap code { white-space: normal; overflow-wrap: anywhere; }
+tr.mark { font-weight: 700; background: light-dark(#f1ebe2, #322d28); }
+.ex table { background: none; }
+.play { background: var(--panel); padding: 16px 22px; margin: 22px 0; }
+.play input { padding: 0; accent-color: var(--brick); }
+.toc { padding-inline-start: 28px; }
+.toc li { padding: 8px 0; }
+.toc li::marker { font-weight: 700; }
+.toc a { font-size: 20px; font-weight: 700; }
+.toc p { margin: 2px 0 0; }
+.terms dt { font-weight: 700; }
+.terms dd { margin: 0 0 10px; }
+details { border-top: 1px solid var(--ink); padding: 12px 0; }
+summary { cursor: pointer; font-weight: 700; }
+summary:focus-visible { outline: 3px solid light-dark(#1d4ed8, #9dbcff); }
+.next { border-top: 3px solid var(--ink); padding-top: 16px; margin-top: 24px; font-size: 20px; font-weight: 700; }
