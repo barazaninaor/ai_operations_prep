@@ -27,7 +27,7 @@ export function Video({ id }) {
     <input type="range" min="0" max={len} step="0.05" value={t} dir="ltr" aria-label="מיקום בסרטון" aria-valuetext={mmss(t)} onChange={(e) => go(+e.target.value)} />
     <div className="ctl"><button onClick={toggle}>{play ? "עצירה" : "הפעלה"}</button><button className="ghost" onClick={() => go(t - T[s.line] > 1.5 || !s.line ? T[s.line] : T[s.line - 1])}>משפט אחורה</button><button className="ghost" onClick={() => { const n = SPEEDS[(SPEEDS.indexOf(speed) + 1) % 3]; setSpeed(n); au.current.playbackRate = n; }}>מהירות {speed}</button>{document.fullscreenEnabled && <button className="ghost" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : box.current.requestFullscreen())}>מסך מלא</button>}<span dir="ltr">{mmss(t)} / {mmss(len)}</span></div>
     {bad && <p className="no">הקול לא נטען. כדאי לבדוק את החיבור ולרענן. את האנימציה אפשר להזיז עם הסרגל.</p>}
-    <audio ref={au} src={import.meta.env.BASE_URL + `voice/${id}.mp3`} preload="none" onPlay={() => setPlay(true)} onPause={() => setPlay(false)} onEnded={() => { setPlay(false); setT(len); setSeen(true); }} onError={() => setBad(true)} /></section>;
+    <audio ref={au} src={import.meta.env.BASE_URL + `voice/${id}.mp3?v=2-${len}`} preload="none" onPlay={() => setPlay(true)} onPause={() => setPlay(false)} onEnded={() => { setPlay(false); setT(len); setSeen(true); }} onError={() => setBad(true)} /></section>;
 }
 const PARTS = [["אג״ח מההתחלה", "bonds", ["bonds1", "bonds2"]], ["תשואה לפדיון", "ytm", ["ytm1", "ytm2"]], ["ריבית צבורה", "accrued", ["accrued1", "accrued2"]], ["מח״מ", "duration", ["duration1", "duration2"]], ["סוגי אג״ח", "bondtypes", ["types1", "types2"]]];
 export function Playlist() {
