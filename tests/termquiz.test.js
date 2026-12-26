@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { COLUMNS, GROUPS, MOVES } from "../src/glossary.js";
-import { find, pickTerms } from "../src/quizzes.js";
+import { find, pickTerms, refs } from "../src/quizzes.js";
 import { TERMQ } from "../src/termquiz.js";
 
 test("every glossary term, header and movement has a question with 4 different options", () => {
@@ -13,5 +13,5 @@ test("every glossary term, header and movement has a question with 4 different o
 test("four quizzes in a row cover all the questions", () => {
   for (let s = 1; s < 50; s++) { let seen = []; const got = new Set();
     for (let k = 0; k < 4; k++) { const p = pickTerms(seen, s * 7 + k); assert.equal(new Set(p.pick).size, 20); p.pick.forEach((r) => { assert.ok(find(r)); got.add(r); }); seen = p.seen; }
-    assert.equal(got.size, TERMQ.length); assert.equal(seen.length, 0); }
+    assert.equal(got.size, refs("terms-core").length); assert.equal(got.size + refs("terms-extra").length, TERMQ.length); assert.equal(seen.length, 0); }
 });

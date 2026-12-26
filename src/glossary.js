@@ -1,5 +1,7 @@
 // The glossary page. Hebrew name and definition come from TERMS in data.js; here are the plain example, the bank's English and its translation.
 // [term, plain explanation, line as a bank writes it, translation, article id]. All names and numbers are invented.
+// Terms that the preparation document does not list
+export const EXTRA_TERMS = ["Delivery versus Payment (DVP)", "Free of Payment (FOP)", "Current Yield", "Retrocession"];
 export const GROUPS = [
   ["העסקה והסליקה", [
     ["Trade Date", "היום שבו סיכמנו על קנייה ועל מחיר. עוד לא עבר כסף.", "Trade Date: 30/11/2026. Bought 50 River Energy at USD 40.00.", "תאריך עסקה 30/11/2026. נקנו 50 מניות River Energy במחיר 40 דולר.", "settle"],

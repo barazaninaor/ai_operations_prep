@@ -46,4 +46,4 @@ export function useForm(key, init) {
   return [v, (k) => (x) => set({ ...v, [k]: x }), set];
 }
 // Marks material that goes beyond what the test asks for
-export const Extra = () => <span className="extra">להעשרה</span>;
+export const Extra = () => <span className="extra">להעשרה בלבד</span>;

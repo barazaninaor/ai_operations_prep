@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { TERMS } from "./data.js";
-import { COLUMNS, GROUPS, MOVES } from "./glossary.js";
-import { Input } from "./ui.jsx";
+import { COLUMNS, EXTRA_TERMS, GROUPS, MOVES } from "./glossary.js";
+import { Extra, Input } from "./ui.jsx";
 
 const say = (t) => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = 0.85; speechSynthesis.speak(u); };
 const has = (row, q) => row.join(" ").toLowerCase().includes(q.trim().toLowerCase());
@@ -9,7 +9,7 @@ const En = ({ children }) => <bdi dir="ltr" lang="en">{children}</bdi>;
 
 function Term({ row: [en, plain, line, he, art], hide }) {
   const [open, set] = useState(false), t = TERMS.find((x) => x[0] === en), on = !hide || open;
-  return <article className="term"><h3><En>{en}</En>{on && <>: {t[1]}</>}</h3>
+  return <article className="term"><h3><En>{en}</En>{on && <>: {t[1]}</>}{EXTRA_TERMS.includes(en) && <> <Extra /></>}</h3>
     {on && <p>{plain}</p>}
     <blockquote dir="ltr" lang="en">{line}</blockquote>
     {on ? <p><b>בעברית:</b> {he}</p> : <button className="ghost" onClick={() => set(true)}>הצגת ההסבר</button>}

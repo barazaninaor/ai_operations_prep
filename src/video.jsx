@@ -36,5 +36,5 @@ export function Playlist() {
   const mins = (P) => Math.round(P.flatMap((x) => x[2]).reduce((s, id) => s + TIMES[id].at(-1), 0) / 60);
   const Group = ([t, a, l]) => <div key={t}><h2>{t}</h2>{l.map((id) => <Video key={id} id={id} />)}<p><a href={"#study/" + a}>למאמר המלא</a>, <a href={"#exams/" + a}>למבדק</a></p></div>;
   return <div className="art"><p><a href="#study">חומר הלימוד</a></p><h1>אג״ח בסרטונים</h1><p className="lead">{PARTS.flatMap((x) => x[2]).length} סרטונים שחשובים למבדק, ביחד {mins(PARTS)} דקות. אחריהם {MORE.flatMap((x) => x[2]).length} סרטונים להעשרה, {mins(MORE)} דקות. כל סרטון נמצא גם בתוך המאמר שלו.</p>
-    {PARTS.map(Group)}<h2 className="more">להעשרה, אם נשאר זמן</h2>{MORE.map(Group)}</div>;
+    {PARTS.map(Group)}<h2 className="more">להעשרה בלבד</h2>{MORE.map(Group)}</div>;
 }
