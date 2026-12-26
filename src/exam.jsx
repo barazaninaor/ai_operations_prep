@@ -3,9 +3,9 @@ import * as E from "./engine.js";
 import { CLASSES } from "./data.js";
 import { EXAMS, table } from "./exams.js";
 import { C } from "./content.js";
-import { Quiz, Topics } from "./quiz.jsx";
-import { QUIZZES, base, refs } from "./quizzes.js";
-import { Copy, Extra, Field, Input, KIND, Tag, useSaved } from "./ui.jsx";
+import { Enrichment, Quiz, Topics } from "./quiz.jsx";
+import { EXTRA, QUIZZES } from "./quizzes.js";
+import { Copy, Field, Input, KIND, Tag, useSaved } from "./ui.jsx";
 
 const f = E.fmt, TYPES = ["ok", "timing", "conv", "real"];
 export const LIMIT = 80 * 60000;
@@ -15,15 +15,13 @@ function solve(r) {
 export function score(x, a) {
   const R = solve(x.ret), n = x.rows.length, hit = (o, k) => (o?.[k] ? 1 : 0), near = (v, t, tol) => Math.abs(E.num(v ?? "") - t * 100) <= tol;
   const ratio = (list, fn) => list.reduce((s, y, i) => s + (fn(y, i) ? 1 : 0), 0) / list.length;
-  // Enrichment lines carry a flag in the fourth place and do not count
-  const core = (list, fn) => { const l = list.map((y, i) => [y, i]).filter(([y]) => !y[3]); return l.filter(([y, i]) => fn(y, i)).length / l.length; };
   const tol = R.exact ? 0.05 : 0.15;
   const self = (key, list) => list.reduce((s, _, i) => s + hit(a[key], i), 0) / list.length;
   const parts = {
     recon: 24 * ratio(x.rows, (r, i) => a.type?.[i] === r.key[0]) + 16 * (x.rows.reduce((s, _, i) => s + hit(a.rootOk, i), 0) / n),
-    ret: (8 * ratio(x.ret.flows, (r, i) => a.ext?.[i] === (r[4] ? "ext" : "int")) + (!x.ret.x && near(a.twr, R.twr, tol) ? 6 : 0) + (near(a.mwr, R.mwr, 0.15) ? 4 : 0)) * (x.ret.x ? 18 / 12 : 1),
-    cls: 12 * core(x.cls, (c, i) => c[1].includes(a.cls?.[i])),
-    ai: 12 * core(x.ai, (c, i) => a.ai?.[i] === (c[1] ? "bad" : "good")) + 6 * self("privOk", x.privacy[2]),
+    ret: 8 * ratio(x.ret.flows, (r, i) => a.ext?.[i] === (r[4] ? "ext" : "int")) + (near(a.twr, R.twr, tol) ? 6 : 0) + (near(a.mwr, R.mwr, 0.15) ? 4 : 0),
+    cls: 12 * ratio(x.cls, (c, i) => c[1].includes(a.cls?.[i])),
+    ai: 12 * ratio(x.ai, (c, i) => a.ai?.[i] === (c[1] ? "bad" : "good")) + 6 * self("privOk", x.privacy[2]),
     msg: 6 * self("msgOk", x.msg[2]) + 6 * self("engOk", x.eng[2]),
   };
   return { ...parts, total: Object.values(parts).reduce((s, v) => s + v, 0), R };
@@ -48,7 +46,7 @@ function Exam({ x, back }) {
   const put = (k, i, v) => set((p) => ({ ...p, [k]: i === null ? v : { ...p[k], [i]: v } }));
   const done = !!a.stop, S = useMemo(() => score(x, a), [x, a]);
   if (!a.start) return <div className="gate"><button className="ghost" onClick={back}>חזרה למבדקים</button><h2>{x.title}</h2><p>{x.level}. תאריך הדוח: {x.date}. השעון סופר 80 דקות, ואפשר להמשיך גם אחריהן.</p>
-    <ul><li>לקרוא את כל החלקים לפני שמתחילים.</li><li>לעבוד באקסל: לכל טבלה יש כפתור העתקה.</li><li>מותר להשתמש ב<a href={C.CALC} target="_blank" rel="noreferrer">מחשבונים</a> ובכל כלי AI, ולרשום זאת בהצהרה בסוף.</li>{(x.ret.x || [...x.cls, ...x.ai].some((c) => c[3])) && <li>מה שמסומן <Extra /> לא נכלל בציון.</li>}</ul>
+    <ul><li>לקרוא את כל החלקים לפני שמתחילים.</li><li>לעבוד באקסל: לכל טבלה יש כפתור העתקה.</li><li>מותר להשתמש ב<a href={C.CALC} target="_blank" rel="noreferrer">מחשבונים</a> ובכל כלי AI, ולרשום זאת בהצהרה בסוף.</li></ul>
     <button onClick={() => set({ start: Date.now() })}>התחלת המבדק</button></div>;
   const mark = (ok) => <span className={ok ? "yes" : "no"}>{ok ? "נכון" : "לא נכון"}</span>;
   return <div className="exam">
@@ -74,17 +72,16 @@ function Exam({ x, back }) {
         <select aria-label={"סיווג " + r[1]} disabled={done} value={a.ext?.[i] || ""} onChange={(e) => put("ext", i, e.target.value)}><option value="">בחירה</option><option value="ext">חיצוני</option><option value="int">פנימי</option></select>
         {done && <p className="key">{mark(a.ext?.[i] === (r[4] ? "ext" : "int"))} {r[4] ? "חיצוני" : "פנימי"}: {r[5]}.</p>}</div>)}
       <Copy text={["תאריך\tתיאור\tסכום\tשווי לפני", ...x.ret.flows.map((r) => [r[0], r[1], r[2], r[3] ?? ""].join("\t"))].join("\n")}>העתקת התנועות</Copy>
-      {x.ret.x && <p>ביום אחד חסר שווי, ולכן ה-TWR כאן הוא קירוב (Modified Dietz) <Extra /></p>}
-      <div className="grid"><Input label={x.ret.x ? "TWR, באחוזים, להעשרה בלבד" : "TWR, באחוזים"} inputMode="decimal" readOnly={done} value={a.twr || ""} onChange={(v) => put("twr", null, v)} /><Input label="MWR לתקופה, באחוזים" inputMode="decimal" readOnly={done} value={a.mwr || ""} onChange={(v) => put("mwr", null, v)} /></div>
+      <div className="grid"><Input label="TWR, באחוזים" inputMode="decimal" readOnly={done} value={a.twr || ""} onChange={(v) => put("twr", null, v)} /><Input label="MWR לתקופה, באחוזים" inputMode="decimal" readOnly={done} value={a.mwr || ""} onChange={(v) => put("mwr", null, v)} /></div>
       {done && <div className="key"><p>TWR: <b dir="ltr">{E.pct(S.R.twr)}</b>. MWR לתקופה: <b dir="ltr">{E.pct(S.R.mwr)}</b> (IRR שנתי <span dir="ltr">{E.pct(S.R.irr)}</span>).</p>
         <ul>{S.R.steps.map((s, i) => <li key={i}>{E.dmy(s.from)} עד {E.dmy(s.to)}: <bdi dir="ltr">{f(s.start)} → {f(s.end)} = {E.pct(s.r)}</bdi>{s.dietz ? ", לפי Modified Dietz כי חסר שווי ביום התזרים" : ""}</li>)}</ul></div>}
       <h3>סיווג לאפיקים</h3>
-      {x.cls.map((c, i) => <div className="ans cls" key={i}><span className="nm"><b dir="auto">{c[0]}</b>{c[3] && <> <Extra /></>}</span><select aria-label={"אפיק " + c[0]} disabled={done} value={a.cls?.[i] || ""} onChange={(e) => put("cls", i, e.target.value)}><option value="">בחירה</option>{CLASSES.map((k) => <option key={k}>{k}</option>)}</select>
+      {x.cls.map((c, i) => <div className="ans cls" key={i}><b dir="auto">{c[0]}</b><select aria-label={"אפיק " + c[0]} disabled={done} value={a.cls?.[i] || ""} onChange={(e) => put("cls", i, e.target.value)}><option value="">בחירה</option>{CLASSES.map((k) => <option key={k}>{k}</option>)}</select>
         {done && <p className="key">{mark(c[1].includes(a.cls?.[i]))} {c[1].join(" או ")}. {c[2]}</p>}</div>)}
     </section>
 
     <section><h2>חלק 3: ביקורת על פלט AI <small>18 נקודות</small></h2><p>כלי AI כתב את המשפטים האלה. אילו מהם שגויים?</p>
-      {x.ai.map((c, i) => <div className="ans cls" key={i}><span>{c[0]}{c[3] && <> <Extra /></>}</span><select aria-label={"משפט " + (i + 1)} disabled={done} value={a.ai?.[i] || ""} onChange={(e) => put("ai", i, e.target.value)}><option value="">בחירה</option><option value="good">נכון</option><option value="bad">שגוי</option></select>
+      {x.ai.map((c, i) => <div className="ans cls" key={i}><span>{c[0]}</span><select aria-label={"משפט " + (i + 1)} disabled={done} value={a.ai?.[i] || ""} onChange={(e) => put("ai", i, e.target.value)}><option value="">בחירה</option><option value="good">נכון</option><option value="bad">שגוי</option></select>
         {done && <p className="key">{mark(a.ai?.[i] === (c[1] ? "bad" : "good"))} המשפט {c[1] ? "שגוי" : "נכון"}. {c[1] && c[2]}</p>}</div>)}
       <h3>שיקול דעת</h3><Open {...{ a, put, done }} k="priv" item={x.privacy} /></section>
 
@@ -95,17 +92,18 @@ function Exam({ x, back }) {
   </div>;
 }
 
-const sub = () => { const t = location.hash.split("/")[1]; return t === "mix" || t === "terms" || QUIZZES[t] || t === "terms-extra" || (t?.endsWith("-extra") && QUIZZES[base(t)] && refs(t).length) ? t : null; };
+const sub = () => { const t = location.hash.split("/")[1]; return t === "mix" || t === "terms" || QUIZZES[t] || EXTRA[t] ? t : null; };
 export function Exams() {
   const [id, set] = useState(null), [topic, setTopic] = useState(sub);
   useEffect(() => { const f = () => { setTopic(sub()); set(null); }; addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
   useEffect(() => { scrollTo(0, 0); }, [id, topic]);
   if (topic) return <Quiz key={topic} id={topic} />;
   if (id) return <Exam x={EXAMS.find((e) => e.id === id)} back={() => set(null)} />;
-  return <><h1>מבדקי תרגול</h1><p className="lead">קודם מבדק קצר לכל נושא, ואז שלושה מבדקים מלאים במבנה של המבדק האמיתי.</p>
+  return <><h1>מבדקי תרגול</h1><p className="lead">קודם מבדק קצר לכל נושא, אחר כך חזרה מעורבת, ובסוף שלושה מבדקים מלאים במבנה של המבדק האמיתי.</p>
     <Topics />
     <section><h2>מבדקים מלאים</h2><p>התאמה, תשואה וסיווג, ביקורת AI ותקשורת, ב-80 דקות.</p>
     <div className="tiles">{EXAMS.map((x) => { let a = {}; try { a = JSON.parse(localStorage.getItem("prep.exam." + x.id)) || {}; } catch { /* no saved exam */ }
       return <button key={x.id} onClick={() => set(x.id)}><b>{x.title}</b><span>{x.level}</span><em>{a.stop ? `ציון ${Math.round(score(x, a).total)}` : a.start ? "באמצע" : "טרם התחלת"}</em></button>; })}</div>
-    <p className="note">כל הניירות, הלקוחות והמחירים מומצאים. חלוקת הנקודות היא הערכה שלי לפי סדר המשקל במסמך ההכנה. הניקוד המדויק יופיע בדף ההוראות של המבדק.</p></section></>;
+    <p className="note">כל הניירות, הלקוחות והמחירים מומצאים. חלוקת הנקודות היא הערכה שלי לפי סדר המשקל במסמך ההכנה. הניקוד המדויק יופיע בדף ההוראות של המבדק.</p></section>
+    <Enrichment /></>;
 }

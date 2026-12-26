@@ -3,7 +3,7 @@ import { TERMQ } from "./termquiz.js";
 
 // One quiz per article, same ids and order as ARTICLES. All names and numbers are invented.
 // Choice: { q, o: [correct first, ...], w }. Number or date: { q, a, tol, unit, w }. Open: { q, open, c: [points to tick] }.
-// x: 1 marks enrichment, on a question or a whole quiz. It goes to the "-extra" quiz of the topic and stays out of the mixed one.
+// x: 1 marks enrichment, on a question or a whole quiz. It appears only in the EXTRA quizzes.
 // k: 1 marks a question that needs the case above it, so the mixed quiz skips it. ltr: 1 marks an English answer.
 // The tests recompute every calculation written in w.
 export const QUIZZES = {
@@ -190,6 +190,8 @@ export const QUIZZES = {
     ] },
 
   classify: { qs: [
+    { x: 1, q: "לאיזה אפיק שייך Convertible Bond 1% 2028?", o: ["לא ודאי: אג״ח עם אופציה על המניה", "מניות, כי אפשר להמיר", "מוצר מובנה, כי יש בה אופציה", "אלטרנטיבי, כי היא לא רגילה"], w: "בודקים עד כמה כדאי להמיר היום, ומה מדיניות הבית." },
+    { x: 1, q: "לאיזה אפיק שייך Listed REIT, NYSE?", o: ["לא ודאי: סחיר כמו מניה, וחשוף לנדל״ן", "אג״ח, כי הוא מחלק הכנסה קבועה", "מזומן, כי אפשר למכור אותו מיד", "מוצר מובנה, כי הנדל״ן ארוז בנייר"], w: "REIT היא חברה שמחזיקה נדל״ן ונסחרת בבורסה. האפיק תלוי במדיניות הבית." },
     { q: "לאיזה אפיק שייך Physical Platinum ETC?", o: ["סחורות", "מניות", "מוצר מובנה", "אלטרנטיבי"], w: "Physical אומר שבפנים יש את המתכת עצמה." },
     { q: "לאיזה אפיק שייך Silver Miners ETF?", o: ["מניות", "סחורות", "אלטרנטיבי", "אג״ח"], w: "בפנים יש מניות של חברות כרייה, ולא כסף." },
     { q: "לאיזה אפיק שייך Emerging Markets Government Bond ETF?", o: ["אג״ח", "מניות", "אלטרנטיבי", "מזומן"], w: "ETF היא העטיפה, ושוק מתעורר משנה את הסיכון ולא את האפיק." },
@@ -203,6 +205,7 @@ export const QUIZZES = {
   ] },
 
   returns: { qs: [
+    { x: 1, q: "חסר שווי תיק ביום ההפקדה. מה עושים?", o: ["משתמשים בקירוב Modified Dietz, ומציינים שזה קירוב", "מחשבים TWR מדויק בלי השווי", "מתעלמים מההפקדה", "מחלקים את הרווח בשווי הסיום"], w: "TWR מדויק דורש שווי בכל יום שבו נכנס או יצא כסף. בלי השווי נשאר רק קירוב." },
     { q: "תיק פתח ב-250,000 וסגר ב-265,000. לא היו הפקדות או משיכות. מה התשואה?", a: 6, tol: 0.05, unit: "%", w: "265,000 ÷ 250,000 − 1 = 6%." },
     { q: "איזו תנועה היא תזרים חיצוני?", o: ["העברת מניות של הלקוח מבנק אחר לתיק", "קופון שהתקבל מאג״ח בתיק", "מכירת קרן והעברת הכסף למזומן", "דמי ניהול שנגבו מהתיק"], w: "שווי חדש נכנס לתיק מבחוץ, גם אם לא עבר מזומן. כל השאר קורה בתוך התיק." },
     { q: "שכר הלימוד של בת הלקוח שולם מהחשבון. איך מסווגים?", o: ["תזרים חיצוני, כמו משיכה", "הוצאה של התיק, שמקטינה תשואה", "תזרים פנימי, כי אין מכירה", "דמי ניהול"], w: "הכסף יצא לשימוש פרטי של הלקוח, ולכן זו לא תוצאה של ההשקעות." },
@@ -252,8 +255,13 @@ export function pickTerms(seen, seed) {
   const all = shuffle(terms(false), seed), fresh = all.filter((r) => !seen.includes(r)), pick = [...fresh, ...all.filter((r) => seen.includes(r))].slice(0, 20);
   return { pick, seen: fresh.length > 20 ? [...seen, ...pick] : [] };
 }
-export const base = (id) => id.replace("-extra", "");
+// The enrichment quizzes: which topics each one collects from
+export const EXTRA = {
+  "extra-bonds": { title: "אג״ח, מעבר לחובה", about: "חישוב מח״מ, מרווח, צמודה, להמרה, פדיון מוקדם ו-AT1", from: ["bonds", "accrued", "duration", "bondtypes"] },
+  ytm: { title: "תשואה לפדיון", about: "חישוב מקורב, היוון ואקסל", from: ["ytm"] },
+  "extra-more": { title: "סליקה, מס, תשואה, סיווג ומונחים", about: "DVP ו-FOP, טופס W-8BEN, Modified Dietz, סיווג אג״ח להמרה ו-REIT", from: ["settle", "dividend", "returns", "classify", "terms"] },
+};
+const pick = (t, extra) => (t === "terms" ? terms(extra) : QUIZZES[t].qs.map((x, i) => (!!(QUIZZES[t].x || x.x) === extra ? t + "." + i : null)).filter(Boolean));
 export const refs = (id, seed) => id === "mix"
-  ? shuffle(Object.entries(QUIZZES).flatMap(([t, z]) => z.qs.map((x, i) => (z.x || x.x || x.k || x.open ? null : t + "." + i)).filter(Boolean)), seed).slice(0, 20)
-  : base(id) === "terms" || id === "terms-core" ? terms(id === "terms-extra")
-  : QUIZZES[base(id)].qs.map((x, i) => (!!x.x === id.endsWith("-extra") ? base(id) + "." + i : null)).filter(Boolean);
+  ? shuffle(Object.keys(QUIZZES).flatMap((t) => pick(t, false)).filter((r) => !find(r).k && !find(r).open), seed).slice(0, 20)
+  : EXTRA[id] ? EXTRA[id].from.flatMap((t) => pick(t, true)) : pick(id, false);

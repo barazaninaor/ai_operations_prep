@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as E from "../src/engine.js";
 import { classify } from "../src/data.js";
-import { QUIZZES, find, refs, shuffle } from "../src/quizzes.js";
+import { TERMQ } from "../src/termquiz.js";
+import { EXTRA, QUIZZES, find, refs, shuffle } from "../src/quizzes.js";
 
 const all = Object.entries(QUIZZES).flatMap(([t, z]) => z.qs.map((x) => [t, x]));
 const TOK = "\\(*−?\\d(?:[\\d.,]*\\d)?%?\\)*", RUN = new RegExp(`${TOK}(?:\\s?[×÷=−+]\\s?${TOK})+`, "g");
@@ -49,6 +50,8 @@ test("the mixed quiz has 20 different stand-alone questions", () => {
 test("day counts match the engine", () => {
   for (const [, x] of all) if (x.days) assert.equal(E.days360(E.date(x.days[0]), E.date(x.days[1])), x.a);
 });
-test("enrichment questions are kept, but only outside the core quizzes", () => {
-  for (const [id, z] of Object.entries(QUIZZES)) { const c = refs(id), e = refs(id + "-extra"); assert.equal(new Set([...c, ...e]).size, z.qs.length); assert.ok(c.length >= 5, id); for (const r of e) assert.ok(find(r).x); }
+test("every question sits in exactly one quiz, and enrichment never in a core one", () => {
+  const core = [...Object.keys(QUIZZES).filter((t) => !QUIZZES[t].x), "terms"].flatMap((t) => refs(t)), extra = Object.keys(EXTRA).flatMap((t) => refs(t));
+  assert.equal(new Set([...core, ...extra]).size, core.length + extra.length); assert.equal(core.length + extra.length, all.length + TERMQ.length);
+  for (const r of core) assert.ok(!find(r).x && !r.startsWith("ytm."), r);
 });
