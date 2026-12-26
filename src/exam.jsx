@@ -4,7 +4,7 @@ import { CLASSES } from "./data.js";
 import { EXAMS, table } from "./exams.js";
 import { C } from "./content.js";
 import { Quiz, Topics } from "./quiz.jsx";
-import { QUIZZES } from "./quizzes.js";
+import { QUIZZES, base, refs } from "./quizzes.js";
 import { Copy, Field, Input, KIND, Tag, useSaved } from "./ui.jsx";
 
 const f = E.fmt, TYPES = ["ok", "timing", "conv", "real"];
@@ -92,7 +92,7 @@ function Exam({ x, back }) {
   </div>;
 }
 
-const sub = () => { const t = location.hash.split("/")[1]; return t === "mix" || t === "terms" || QUIZZES[t] ? t : null; };
+const sub = () => { const t = location.hash.split("/")[1]; return t === "mix" || t === "terms" || QUIZZES[t] || (t?.endsWith("-extra") && QUIZZES[base(t)] && refs(t).length) ? t : null; };
 export function Exams() {
   const [id, set] = useState(null), [topic, setTopic] = useState(sub);
   useEffect(() => { const f = () => { setTopic(sub()); set(null); }; addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);

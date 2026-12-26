@@ -42,10 +42,13 @@ test("the reconciliation case adds up", () => {
   for (const [i, k] of [[0, 1], [1, 1], [2, 100], [3, 1]]) { assert.equal((rows[i][1] * rows[i][2]) / k, rows[i][3]); assert.equal((rows[i][4] * rows[i][5]) / k, rows[i][6]); }
 });
 test("the mixed quiz has 20 different stand-alone questions", () => {
-  for (let s = 0; s < 200; s++) { const r = refs("mix", s * 9973); assert.equal(new Set(r).size, 20); for (const y of r) { const x = find(y); assert.ok(!x.k && !x.open); } }
+  for (let s = 0; s < 200; s++) { const r = refs("mix", s * 9973); assert.equal(new Set(r).size, 20); for (const y of r) { const x = find(y); assert.ok(!x.k && !x.open && !x.x && !y.startsWith("ytm.")); } }
   const first = [0, 0, 0, 0]; for (let s = 0; s < 4000; s++) first[shuffle([0, 1, 2, 3], s * 7919).indexOf(0)]++;
   for (const c of first) assert.ok(c > 700, first.join());
 });
 test("day counts match the engine", () => {
   for (const [, x] of all) if (x.days) assert.equal(E.days360(E.date(x.days[0]), E.date(x.days[1])), x.a);
+});
+test("enrichment questions are kept, but only outside the core quizzes", () => {
+  for (const [id, z] of Object.entries(QUIZZES)) { const c = refs(id), e = refs(id + "-extra"); assert.equal(new Set([...c, ...e]).size, z.qs.length); assert.ok(c.length >= 5, id); for (const r of e) assert.ok(find(r).x); }
 });

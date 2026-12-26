@@ -183,3 +183,8 @@ button.link { background: none; border: 0; color: inherit; padding: 0; min-heigh
 .video:fullscreen .stage { align-self: center; width: min(100%, calc(66vh * 16 / 9)); }
 .video:fullscreen .cap { font-size: clamp(20px, 3vh, 34px); text-align: center; }
 @media (max-width: 700px) { .video { padding: 12px 12px 14px; } }
+.extra { display: inline-block; font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--soft); border: 1px solid var(--soft); padding: 0 8px; vertical-align: middle; white-space: nowrap; }
+.focus { background: var(--panel); padding: 18px 22px; margin-block: 24px; }
+.focus h2 { margin-top: 0; }
+.focus li { margin-block: 6px; }
+.need { background: var(--panel); border-inline-start: 5px solid var(--brick); padding: 12px 16px; }

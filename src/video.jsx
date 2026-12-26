@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { SCENES } from "./scenes.jsx";
-import { useSaved } from "./ui.jsx";
+import { Extra, useSaved } from "./ui.jsx";
 import { VIDEOS } from "./video-lines.js";
 import { TIMES } from "./video-times.js";
 
+const EXTRA = ["ytm1", "ytm2", "duration2"];
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`, SPEEDS = [1, 1.25, 1.5];
 // Which shot and line are on screen at time t
 export function at(id, t) {
@@ -21,7 +22,7 @@ export function Video({ id }) {
   const s = at(id, t), Scene = SCENES[id][s.shot], fresh = t === 0 && !play;
   // Before the first play the poster is the end of the first shot
   const poster = VIDEOS[id].shots[0].length - 0.01;
-  return <section className="video" ref={box} aria-label={"סרטון: " + v.title}><h3>{v.title} <small>{mmss(len)}{seen && ", נצפה"}</small></h3>
+  return <section className="video" ref={box} aria-label={"סרטון: " + v.title}><h3>{v.title} <small>{mmss(len)}{seen && ", נצפה"}</small>{EXTRA.includes(id) && <> <Extra /></>}</h3>
     <div className="stage"><svg viewBox="0 0 640 360" aria-hidden="true">{Scene(fresh ? poster : s.b)}</svg><button className={"big" + (play ? " on" : "")} onClick={toggle} aria-label={play ? "עצירה" : "הפעלה"}>{!play && <svg viewBox="0 0 80 80" width="80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="var(--brick)" /><polygon points="31,22 31,58 60,40" fill="#fff" /></svg>}</button></div>
     <p className="cap">{fresh ? "לחץ להפעלה. יש קריינות וכתוביות." : s.cap}</p>
     <input type="range" min="0" max={len} step="0.05" value={t} dir="ltr" aria-label="מיקום בסרטון" aria-valuetext={mmss(t)} onChange={(e) => go(+e.target.value)} />
@@ -29,9 +30,11 @@ export function Video({ id }) {
     {bad && <p className="no">הקול לא נטען. כדאי לבדוק את החיבור ולרענן. את האנימציה אפשר להזיז עם הסרגל.</p>}
     <audio ref={au} src={import.meta.env.BASE_URL + `voice/${id}.mp3?v=2-${len}`} preload="none" onPlay={() => setPlay(true)} onPause={() => setPlay(false)} onEnded={() => { setPlay(false); setT(len); setSeen(true); }} onError={() => setBad(true)} /></section>;
 }
-const PARTS = [["אג״ח מההתחלה", "bonds", ["bonds1", "bonds2"]], ["תשואה לפדיון", "ytm", ["ytm1", "ytm2"]], ["ריבית צבורה", "accrued", ["accrued1", "accrued2"]], ["מח״מ", "duration", ["duration1", "duration2"]], ["סוגי אג״ח", "bondtypes", ["types1", "types2"]]];
+const PARTS = [["אג״ח מההתחלה", "bonds", ["bonds1", "bonds2"]], ["ריבית צבורה", "accrued", ["accrued1", "accrued2"]], ["מח״מ", "duration", ["duration1"]], ["סוגי אג״ח", "bondtypes", ["types1", "types2"]]];
+const MORE = [["חישוב מח״מ", "duration", ["duration2"]], ["תשואה לפדיון", "ytm", ["ytm1", "ytm2"]]];
 export function Playlist() {
-  const all = Object.values(TIMES).reduce((s, x) => s + x.at(-1), 0);
-  return <div className="art"><p><a href="#study">חומר הלימוד</a></p><h1>אג״ח בסרטונים</h1><p className="lead">{Object.keys(VIDEOS).length} סרטונים קצרים, ביחד {Math.round(all / 60)} דקות. כדאי לפי הסדר. כל סרטון נמצא גם בתוך המאמר שלו.</p>
-    {PARTS.map(([t, a, l]) => <div key={a}><h2>{t}</h2>{l.map((id) => <Video key={id} id={id} />)}<p><a href={"#study/" + a}>למאמר המלא</a>, <a href={"#exams/" + a}>למבדק</a></p></div>)}</div>;
+  const mins = (P) => Math.round(P.flatMap((x) => x[2]).reduce((s, id) => s + TIMES[id].at(-1), 0) / 60);
+  const Group = ([t, a, l]) => <div key={t}><h2>{t}</h2>{l.map((id) => <Video key={id} id={id} />)}<p><a href={"#study/" + a}>למאמר המלא</a>, <a href={"#exams/" + a}>למבדק</a></p></div>;
+  return <div className="art"><p><a href="#study">חומר הלימוד</a></p><h1>אג״ח בסרטונים</h1><p className="lead">{PARTS.flatMap((x) => x[2]).length} סרטונים שחשובים למבדק, ביחד {mins(PARTS)} דקות. אחריהם {MORE.flatMap((x) => x[2]).length} סרטונים להעשרה, {mins(MORE)} דקות. כל סרטון נמצא גם בתוך המאמר שלו.</p>
+    {PARTS.map(Group)}<h2 className="more">להעשרה, אם נשאר זמן</h2>{MORE.map(Group)}</div>;
 }
