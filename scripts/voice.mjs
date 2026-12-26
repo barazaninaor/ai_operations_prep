@@ -5,8 +5,20 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { VIDEOS } from "../src/video-lines.js";
 
+// The Windows voice misreads these words (קופון came out as kofon), so it gets them with vowel points.
+const SAY = {
+  קופון: "קוּפּוֹן", קופונים: "קוּפּוֹנִים", היוון: "הִוּוּן", מרווח: "מִרְוָח", המרווח: "הַמִּרְוָח", כופלים: "כּוֹפְלִים", המלוכלך: "הַמְּלוּכְלָךְ", מוסכמת: "מוּסְכֶּמֶת",
+  מקולי: "מָקוֹלִי", מלווה: "מַלְוֶה", ללווה: "לַלּוֹוֶה", משתנה: "מִשְׁתַּנָּה", נדנדה: "נַדְנֵדָה", הקירוב: "הַקֵּירוּב", דולר: "דּוֹלָר", תיק: "תִּיק", נקודות: "נְקוּדּוֹת", משתלם: "מִשְׁתַּלֵּם", מחברים: "מְחַבְּרִים", הנחה: "הֲנָחָה", נייר: "נְיָר", ומחברים: "וּמְחַבְּרִים",
+};
+const PREFIX = { ה: "הַ", ו: "וְ", ב: "בַּ", ל: "לַ", מה: "מֵהַ" };
+const spoken = (text) => text.replace(/[א-ת]+/g, (w) => {
+  if (SAY[w]) return SAY[w];
+  const [, p, rest] = w.match(/^(מה|[הובל])(.+)$/) ?? [];
+  return SAY[rest] ? PREFIX[p] + SAY[rest] : w;
+});
+
 const GAP = 0.6, RATE = 24000, dir = mkdtempSync(join(tmpdir(), "voice-")), jobs = [], times = {};
-for (const [id, v] of Object.entries(VIDEOS)) v.shots.flat().forEach(([, text], i) => jobs.push({ id, text, file: join(dir, `${id}-${i}.wav`) }));
+for (const [id, v] of Object.entries(VIDEOS)) v.shots.flat().forEach(([, text], i) => jobs.push({ id, text: spoken(text), file: join(dir, `${id}-${i}.wav`) }));
 writeFileSync(join(dir, "list.json"), JSON.stringify(jobs));
 execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/voice.ps1", "-List", join(dir, "list.json")], { stdio: "inherit" });
 mkdirSync("public/voice", { recursive: true });
