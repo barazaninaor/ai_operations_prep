@@ -168,3 +168,18 @@ legend::before { content: counter(q) ". "; }
 button.link { background: none; border: 0; color: inherit; padding: 0; min-height: 0; font-weight: 400; text-decoration: underline; }
 .qs blockquote { font-weight: 400; }
 .formula code { font-size: 17px; overflow-wrap: anywhere; }
+.video { background: var(--panel); padding: 16px 20px 18px; margin: 26px 0; }
+.video h3 { margin: 0 0 10px; }
+.stage { position: relative; background: var(--bg); }
+.stage > svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.stage .big { position: absolute; inset: 0; width: 100%; height: 100%; background: none; border: 0; display: grid; place-items: center; padding: 0; }
+.stage .big svg { width: clamp(60px, 14%, 90px); }
+.video .cap { min-height: 3.6em; margin: 12px 0 4px; font-size: 19px; line-height: 1.6; font-weight: 500; max-width: none; }
+.video input[type="range"] { padding: 0; border: 0; min-height: 30px; accent-color: var(--brick); }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.ctl button { padding-inline: 14px; font-size: 16px; }
+.ctl span { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.video:fullscreen { margin: 0; padding: 2vh 4vw; display: flex; flex-direction: column; justify-content: center; }
+.video:fullscreen .stage { align-self: center; width: min(100%, calc(66vh * 16 / 9)); }
+.video:fullscreen .cap { font-size: clamp(20px, 3vh, 34px); text-align: center; }
+@media (max-width: 700px) { .video { padding: 12px 12px 14px; } }
